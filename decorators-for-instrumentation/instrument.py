@@ -4,14 +4,14 @@ from contextlib import asynccontextmanager
 
 
 def instrumented(fn):
-    # @functools.wraps(fn)
+    @functools.wraps(fn)
     async def wrapper(*args):
         for attempt in range(3):
             try:
                 return record(fn.__name__, attempt, await fn(*args))
             except ConnectionError:
-                # if attempt == 2:
-                #     raise
+                if attempt == 2:
+                    raise
                 await asyncio.sleep(0.2 * 2**attempt)
 
     return wrapper
